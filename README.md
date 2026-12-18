@@ -21,6 +21,12 @@
   - 应用包名添加了自定义后缀（`com.danilkinkin.buckwheat.shihcheeng` / `.shihcheeng.debug`），可与上游原版并存安装。
   - 移除了上游原有各应用商店及发布平台的下载入口。
 
+**注意：本软件没有网络权限，故而不用害怕自己隐私暴露。**
+
+以下是原作者的话
+
+----
+
 ### 开发初衷
 
 几年前，我曾使用过 [tzlvt](https://www.fuckgrechka.ru/tzlvt/) 这款应用。我很喜欢它的理念，它帮助我学会了如何管理资金。后来我决定进一步改进这个想法，这也激发我开发了 Buckwheat。
