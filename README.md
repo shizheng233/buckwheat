@@ -1,40 +1,47 @@
-[<img width="100%" height="auto" src="/screenshots/en/github-screenshot.png" alt="Buckwheat logo with screenshots" />](https://buckwheat.app/)
+> 原版英文 README（已移除发布平台链接）请见：[README-en.md](./README-en.md)（原 README）
 
-[![Latest release][release-badge]](https://github.com/danilkinkin/buckwheat/releases)
-[![Crowdin localization][localization-badge]](https://translate.buckwheat.app)
+[<img width="100%" height="auto" src="/screenshots/en/github-screenshot.png" alt="Buckwheat 标志与应用截图" />](https://buckwheat.app/)
 
-[**Buckwheat**](https://buckwheat.app) is an app that helps you spend money wisely. 
-Writing down each spending sobers the mind and gives you an idea of how much and how you can spend.
+[![Crowdin 本地化][localization-badge]](https://translate.buckwheat.app)
 
-Are you going on a business trip or vacation? Buckwheat helps you save money during your trip.
+[**Buckwheat**](https://buckwheat.app) 是一款帮助你理性消费的记账应用。
+记下每一笔支出能让你保持清醒，清楚了解自己还能花多少、该怎么花。
 
-[<img alt='Get it on Google Play' height="60" src='/screenshots/en/get-it-on-google-play.png' />](https://play.google.com/store/apps/details?id=com.danilkinkin.buckwheat)
-[<img alt='Get it on GitHub' height="60" src='/screenshots/en/get-it-on-github.png' />](https://github.com/danilkinkin/buckwheat/releases)
-[<img alt='Get it on IzzyOnDroid' height="60" src='/screenshots/en/get-it-on-izzy-on-droid.png' />](https://apt.izzysoft.de/fdroid/index/apk/com.danilkinkin.buckwheat)
-[<img alt='Get it on F-Droid' height="60" src='/screenshots/en/get-it-on-fdroid.png' />](https://f-droid.org/packages/com.danilkinkin.buckwheat)
+打算出差或度假？Buckwheat 可以帮你在旅途中控制开支、省下预算。
 
-### Motivation
+### 与上游的区别
 
-A couple of years ago, I used the [tzlvt](https://www.fuckgrechka.ru/tzlvt/) app. I liked his idea and it helped me learn how to manage money. After I decided to improve this idea and it inspired me to create buckwheat
+本仓库基于上游 [danilkinkin/buckwheat](https://github.com/danilkinkin/buckwheat) 修改，与上游的主要区别如下：
 
-### Translations
+- **新增短信自动记账功能**：
+  - 在「设置 → 短信自动记账」中开启后，仅在本机匹配**默认短信应用**的新通知，并在预算有效期内自动记入支出。
+  - 支持配置多条 **RE2 正则表达式**规则，按顺序使用首条匹配结果；默认以第 1 捕获组作为金额、第 2 捕获组作为可选备注，也支持使用 `(?P<amount>…)` 和 `(?P<comment>…)` 命名捕获组，并在编辑器中提供不入账的实时测试预览。
+  - 仅保留支出金额、可选备注以及用于去重的消息摘要，不留存原始短信正文；支持记账成功通知、跨零点未结算时段的支出归属，以及自动刷新桌面微件。
+- **独立包名与构建配置**：
+  - 应用包名添加了自定义后缀（`com.danilkinkin.buckwheat.shihcheeng` / `.shihcheeng.debug`），可与上游原版并存安装。
+  - 移除了上游原有各应用商店及发布平台的下载入口。
 
-If your language is missing or incomplete, please help to translate via [crowdin service](https://translate.buckwheat.app)
+### 开发初衷
 
-### Donate
+几年前，我曾使用过 [tzlvt](https://www.fuckgrechka.ru/tzlvt/) 这款应用。我很喜欢它的理念，它帮助我学会了如何管理资金。后来我决定进一步改进这个想法，这也激发我开发了 Buckwheat。
 
-If you want to support my work, you can share my app with friends or check another options on [special page](https://buckwheat.app/contribute)
+### 翻译
 
-### Other information
+如果你的语言缺失或尚未翻译完整，欢迎通过 [Crowdin 平台](https://translate.buckwheat.app) 协助上游项目进行翻译。
 
-**Press Kit**: [Google Drive](https://drive.google.com/drive/folders/1DsVynLPhYvKJNIlFAz87GnK53ja3Suap?usp=sharing)
+### 赞助与支持
 
-**Policy**: [You can read there](./POLICY.md)
+如果你想支持原作者的工作，可以将本应用分享给朋友，或在[专门页面](https://buckwheat.app/contribute)查看其他支持方式。
 
-**License**: [GNU GPL v3](LICENSE)
+### 其他信息
 
-Developed by [Danil Зakhvatkin](https://github.com/danilkinkin) and [contributors](https://github.com/danilkinkin/buckwheat/graphs/contributors)
+**媒体资料包（Press Kit）**：[Google Drive](https://drive.google.com/drive/folders/1DsVynLPhYvKJNIlFAz87GnK53ja3Suap?usp=sharing)
+
+**隐私政策**：[点击阅读](./POLICY.md)
+
+**开源协议**：[GNU GPL v3](LICENSE)
+
+上游项目由 [Danil Зakhvatkin](https://github.com/danilkinkin) 与[各位贡献者](https://github.com/danilkinkin/buckwheat/graphs/contributors)共同开发。
 
 [comment]: <> (Images)
-[release-badge]: https://img.shields.io/github/v/tag/danilkinkin/buckwheat?color=orange&label=release
 [localization-badge]: https://badges.crowdin.net/buckwheat/localized.svg
