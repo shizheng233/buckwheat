@@ -1,32 +1,19 @@
 package com.danilkinkin.buckwheat.di
 
 import android.util.Log
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import com.danilkinkin.buckwheat.MainActivity
+import androidx.test.core.app.ApplicationProvider
 import com.danilkinkin.buckwheat.data.entities.Transaction
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.util.toDate
 import com.danilkinkin.buckwheat.util.toLocalDate
 import com.danilkinkin.buckwheat.util.toLocalDateTime
-import dagger.hilt.android.testing.HiltAndroidRule
-import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import javax.inject.Inject
 
-@HiltAndroidTest
 class SpendsRepositoryTest {
 
-    @get:Rule(order = 0)
-    var hiltRule = HiltAndroidRule(this)
-
-    @get:Rule(order = 1)
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
-
-    @Inject
     lateinit var spendsRepository: SpendsRepository
 
     val currentDateUseCase: FakeGetCurrentDateUseCase = FakeGetCurrentDateUseCase()
@@ -34,7 +21,7 @@ class SpendsRepositoryTest {
     @Before
     fun init() {
         spendsRepository = SpendsRepository(
-            context = composeTestRule.activity,
+            context = ApplicationProvider.getApplicationContext(),
             FakeTransactionDao(),
             currentDateUseCase,
         )
