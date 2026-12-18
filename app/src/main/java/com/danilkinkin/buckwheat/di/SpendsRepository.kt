@@ -2,6 +2,7 @@ package com.danilkinkin.buckwheat.di
 
 import android.content.Context
 import android.util.Log
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -17,17 +18,23 @@ import com.danilkinkin.buckwheat.data.ExtendCurrency
 import com.danilkinkin.buckwheat.data.dao.TransactionDao
 import com.danilkinkin.buckwheat.data.entities.TransactionType
 import com.danilkinkin.buckwheat.errorForReport
+import com.danilkinkin.buckwheat.sms.SmsExpense
 import com.danilkinkin.buckwheat.util.countDays
 import com.danilkinkin.buckwheat.util.isSameDay
 import com.danilkinkin.buckwheat.util.roundToDay
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.lang.Long.min
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Date
 import javax.inject.Inject
+import javax.inject.Singleton
 
 val currencyStoreKey = stringPreferencesKey("currency")
 val restedBudgetDistributionMethodStoreKey = stringPreferencesKey("restedBudgetDistributionMethod")
@@ -41,12 +48,18 @@ val lastChangeDailyBudgetDateStoreKey = longPreferencesKey("lastChangeDailyBudge
 val startPeriodDateStoreKey = longPreferencesKey("startPeriodDate")
 val finishPeriodDateStoreKey = longPreferencesKey("finishPeriodDate")
 val finishPeriodActualDateStoreKey = longPreferencesKey("finishPeriodActualDate")
+private val smsFingerprints = stringPreferencesKey("smsFingerprints")
+private val pendingSmsDate = longPreferencesKey("pendingSmsDate")
+private val pendingSmsAmount = stringPreferencesKey("pendingSmsAmount")
 
+@Singleton
 class SpendsRepository @Inject constructor(
     @ApplicationContext val context: Context,
     private val transactionDao: TransactionDao,
     private val getCurrentDateUseCase: GetCurrentDateUseCase,
 ) {
+    private val budgetResetLock = Mutex()
+
     fun getAllTransactions(): LiveData<List<Transaction>> = transactionDao.getAll()
     fun getAllSpends(): LiveData<List<Transaction>> = transactionDao.getAll(TransactionType.SPENT)
 
@@ -76,6 +89,18 @@ class SpendsRepository @Inject constructor(
 
     fun getSpentFromDailyBudget() = context.budgetDataStore.data.map {
         (it[spentFromDailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO).setScale(2)
+    }
+
+    // A notification can arrive after midnight before the user distributes yesterday's balance.
+    private fun Preferences.pendingToday(now: Date): BigDecimal {
+        val date = this[pendingSmsDate] ?: return BigDecimal.ZERO
+        if (!isSameDay(date, now.time)) return BigDecimal.ZERO
+        return this[pendingSmsAmount]?.toBigDecimal() ?: BigDecimal.ZERO
+    }
+
+    fun getSpentForDistribution() = context.budgetDataStore.data.map {
+        (it[spentFromDailyBudgetStoreKey]?.toBigDecimal() ?: BigDecimal.ZERO).setScale(2) -
+            it.pendingToday(getCurrentDateUseCase())
     }
 
     fun getStartPeriodDate() = context.budgetDataStore.data.map {
@@ -129,8 +154,10 @@ class SpendsRepository @Inject constructor(
         }
     }
 
-    suspend fun setBudget(newBudget: BigDecimal, newFinishDate: Date) {
+    suspend fun setBudget(newBudget: BigDecimal, newFinishDate: Date) = budgetResetLock.withLock {
         context.budgetDataStore.edit {
+            it.remove(pendingSmsDate)
+            it.remove(pendingSmsAmount)
             it[budgetStoreKey] = newBudget.toString()
             it[spentStoreKey] = BigDecimal.ZERO.toString()
             it[dailyBudgetStoreKey] = BigDecimal.ZERO.toString()
@@ -225,14 +252,18 @@ class SpendsRepository @Inject constructor(
 
     suspend fun setDailyBudget(newDailyBudget: BigDecimal) {
         context.budgetDataStore.edit {
+            val now = getCurrentDateUseCase()
+            val pending = it.pendingToday(now)
             val spent: BigDecimal = it[spentStoreKey]?.toBigDecimal()!!
             val spentFromDailyBudget: BigDecimal =
                 it[spentFromDailyBudgetStoreKey]?.toBigDecimal()!!
 
             it[dailyBudgetStoreKey] = newDailyBudget.toString()
-            it[spentStoreKey] = (spent + spentFromDailyBudget).toString()
-            it[lastChangeDailyBudgetDateStoreKey] = roundToDay(getCurrentDateUseCase()).time
-            it[spentFromDailyBudgetStoreKey] = BigDecimal.ZERO.toString()
+            it[spentStoreKey] = (spent + spentFromDailyBudget - pending).toString()
+            it[lastChangeDailyBudgetDateStoreKey] = roundToDay(now).time
+            it[spentFromDailyBudgetStoreKey] = pending.toString()
+            it.remove(pendingSmsDate)
+            it.remove(pendingSmsAmount)
 
             Log.d(
                 "SpendsRepository",
@@ -260,7 +291,7 @@ class SpendsRepository @Inject constructor(
         val budget = getBudget().first()
         val spent = getSpent().first()
         val dailyBudget = getDailyBudget().first()
-        val spentFromDailyBudget = getSpentFromDailyBudget().first()
+        val spentFromDailyBudget = getSpentForDistribution().first()
         val finishPeriodDate =
             getFinishPeriodDate().first() ?: throw Exception("Finish period date is null")
 
@@ -318,7 +349,7 @@ class SpendsRepository @Inject constructor(
         val budget = getBudget().first()
         val spent = getSpent().first()
         val dailyBudget = getDailyBudget().first()
-        val spentFromDailyBudget = getSpentFromDailyBudget().first()
+        val spentFromDailyBudget = getSpentForDistribution().first()
         val finishPeriodDate =
             getFinishPeriodDate().first() ?: throw Exception("Finish period date is null")
         val lastChangeDailyBudgetDate =
@@ -380,7 +411,7 @@ class SpendsRepository @Inject constructor(
         val budget = getBudget().first()
         val spent = getSpent().first()
         val dailyBudget = getDailyBudget().first()
-        val spentFromDailyBudget = getSpentFromDailyBudget().first()
+        val spentFromDailyBudget = getSpentForDistribution().first()
         val finishPeriodDate =
             getFinishPeriodDate().first() ?: throw Exception("Finish period date is null")
         val lastChangeDailyBudgetDate =
@@ -430,6 +461,39 @@ class SpendsRepository @Inject constructor(
         )
 
         return nextDailyBudget
+    }
+
+    suspend fun addSmsExpense(expense: SmsExpense, fingerprint: String): Boolean = budgetResetLock.withLock {
+        withContext(NonCancellable) {
+            var insertedId: Long? = null
+            try {
+                context.budgetDataStore.edit {
+                    val now = getCurrentDateUseCase()
+                    val start = it[startPeriodDateStoreKey] ?: return@edit
+                    val end = it[finishPeriodDateStoreKey] ?: return@edit
+                    val lastChange = it[lastChangeDailyBudgetDateStoreKey] ?: return@edit
+                    val dailySpent = it[spentFromDailyBudgetStoreKey]?.toBigDecimal() ?: return@edit
+                    if (now.time !in start until end || it.contains(finishPeriodActualDateStoreKey)) return@edit
+
+                    val recent = it[smsFingerprints]?.lines().orEmpty()
+                    if (fingerprint in recent) return@edit
+                    it[smsFingerprints] = (recent.takeLast(127) + fingerprint).joinToString("\n")
+                    it[spentFromDailyBudgetStoreKey] = (dailySpent + expense.amount).toString()
+                    if (!isSameDay(lastChange, now.time)) {
+                        it[pendingSmsAmount] = (it.pendingToday(now) + expense.amount).toString()
+                        it[pendingSmsDate] = now.time
+                    }
+                    insertedId = transactionDao.insert(
+                        Transaction(TransactionType.SPENT, expense.amount, now, expense.comment)
+                    )
+                }
+            } catch (error: Exception) {
+                // Room and DataStore are separate stores. Undo the insert if saving the budget failed.
+                insertedId?.let { transactionDao.deleteById(it.toInt()) }
+                throw error
+            }
+            insertedId != null
+        }
     }
 
     suspend fun addSpent(newTransaction: Transaction) {

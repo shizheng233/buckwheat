@@ -204,6 +204,10 @@ fun BottomSheets(
         )
     }
 
+    BottomSheetWrapper(name = AUTO_REG_EDITOR_SHEET) {
+        AutoRegEditor()
+    }
+
     BottomSheetWrapper(
         name = SETTINGS_CHANGE_THEME_SHEET,
     ) { state ->

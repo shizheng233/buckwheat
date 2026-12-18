@@ -4,6 +4,13 @@
 
     <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <queries>
+        <intent>
+            <action android:name="android.provider.Telephony.SMS_DELIVER" />
+        </intent>
+    </queries>
     
     <application
         android:name=".Application"
@@ -16,6 +23,16 @@
         android:theme="@style/Theme.Buckwheat.Starting"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="36">
+        <service
+            android:name=".sms.SmsNotificationListener"
+            android:label="@string/sms_title"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".widget.extend.ExtendWidgetReceiver"
             android:label="@string/app_widget_extend_name"

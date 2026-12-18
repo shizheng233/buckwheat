@@ -21,8 +21,9 @@ class FakeTransactionDao: TransactionDao {
         return null
     }
 
-    override fun insert(vararg transaction: Transaction) {
-        spends.addAll(transaction)
+    override fun insert(transaction: Transaction): Long {
+        spends.add(transaction)
+        return spends.size.toLong()
     }
 
     override fun update(vararg transaction: Transaction) {

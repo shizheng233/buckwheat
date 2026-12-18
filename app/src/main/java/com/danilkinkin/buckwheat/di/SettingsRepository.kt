@@ -4,14 +4,18 @@ import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.danilkinkin.buckwheat.settingsDataStore
+import com.danilkinkin.buckwheat.sms.SmsSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 val debugStoreKey = booleanPreferencesKey("debug")
 val showSpentCardByDefaultStoreKey = booleanPreferencesKey("showSpentCardByDefault")
+private val smsRulesKey = stringPreferencesKey("smsRules")
+private val smsEnabledSinceKey = longPreferencesKey("smsEnabledSince")
 
 enum class TUTORIAL_STAGE {
     NONE,
@@ -28,6 +32,38 @@ enum class TUTORS(val key: Preferences.Key<String>) {
 class SettingsRepository @Inject constructor(
     @ApplicationContext val context: Context,
 ){
+    val smsSettings = context.settingsDataStore.data.map {
+        SmsSettings(it[smsRulesKey]?.lines().orEmpty(), it[smsEnabledSinceKey])
+    }
+
+    suspend fun enableSms(enabled: Boolean) {
+        context.settingsDataStore.edit {
+            if (enabled && it.contains(smsRulesKey)) {
+                it[smsEnabledSinceKey] = System.currentTimeMillis()
+            } else {
+                it.remove(smsEnabledSinceKey)
+            }
+        }
+    }
+
+    suspend fun updateSmsRule(previous: String?, replacement: String?) {
+        context.settingsDataStore.edit {
+            val rules = it[smsRulesKey]?.lines().orEmpty().toMutableList()
+            when {
+                replacement == null -> rules.remove(previous)
+                replacement in rules -> return@edit
+                previous == null -> rules.add(replacement)
+                previous in rules -> rules[rules.indexOf(previous)] = replacement
+            }
+            if (rules.isEmpty()) {
+                it.remove(smsRulesKey)
+                it.remove(smsEnabledSinceKey)
+            } else {
+                it[smsRulesKey] = rules.joinToString("\n")
+            }
+        }
+    }
+
     fun isDebug() = context.settingsDataStore.data.map { it[debugStoreKey] ?: false }
     fun isShowSpentCardByDefault() = context.settingsDataStore.data.map {
         it[showSpentCardByDefaultStoreKey] ?: false

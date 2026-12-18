@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_title">Automatic SMS expenses</string>
+    <string name="sms_description">Android grants access to all notifications. Buckwheat only matches new notifications from your default SMS app, locally, while a budget is active. Only the amount, optional tag and a fingerprint for duplicate detection are kept.</string>
+    <string name="sms_access">Notification access</string>
+    <string name="sms_alerts">Expense confirmations</string>
+    <string name="sms_allowed">Allowed</string>
+    <string name="sms_grant">Allow</string>
+    <string name="sms_access_needed">Allow notification access to start recording expenses.</string>
+    <string name="sms_alerts_off">Expenses will be recorded without a confirmation notification.</string>
+    <string name="sms_unavailable">Open notification settings manually.</string>
+    <string name="sms_enable">Record expenses automatically</string>
+    <string name="sms_rules">Matching rules</string>
+    <string name="sms_help">The first matching rule wins. Use group 1 for the amount and group 2 for an optional tag, or use (?P&lt;amount&gt;…) and (?P&lt;comment&gt;…) in either order. Include a payment keyword to avoid matching balances or codes.</string>
+    <string name="sms_add">Add rule</string>
+    <string name="sms_edit">Edit rule</string>
+    <string name="sms_delete">Delete rule</string>
+    <string name="sms_regex">Regular expression (RE2)</string>
+    <string name="sms_example">(?i)(?:spent|paid)\\s*[$]?([0-9]+(?:,[0-9]+)*(?:\\.[0-9]+)?)</string>
+    <string name="sms_invalid">Use a valid single-line RE2 expression with an amount group (max 512 characters).</string>
+    <string name="sms_duplicate">This rule already exists.</string>
+    <string name="sms_test">Test SMS (never recorded)</string>
+    <string name="sms_miss">No valid amount found</string>
+    <string name="sms_success">SMS expense recorded</string>
+</resources>

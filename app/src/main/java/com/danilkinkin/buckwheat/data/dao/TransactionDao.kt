@@ -17,7 +17,7 @@ interface TransactionDao {
     fun getById(uid: Int): Transaction?
 
     @Insert
-    fun insert(vararg transaction: Transaction)
+    fun insert(transaction: Transaction): Long
 
     @Update(entity = Transaction::class, onConflict = OnConflictStrategy.REPLACE)
     fun update(vararg transaction: Transaction)

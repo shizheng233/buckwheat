@@ -152,7 +152,7 @@ class SpendsViewModel @Inject constructor(
             val finishPeriodDate = spendsRepository.getFinishPeriodDate().first()
             val finishPeriodActualDate = spendsRepository.getFinishPeriodActualDate().first()
             val dailyBudget = spendsRepository.getDailyBudget().first()
-            val spentFromDailyBudget = spendsRepository.getSpentFromDailyBudget().first()
+            val spentFromDailyBudget = spendsRepository.getSpentForDistribution().first()
             val restedBudgetDistributionMethod =
                 spendsRepository.getRestedBudgetDistributionMethod().first()
 

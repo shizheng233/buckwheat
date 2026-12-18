@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_title">短信自动记账</string>
+    <string name="sms_description">系统授权范围包括所有通知。开启后，仅在本机匹配默认短信应用的新通知，在预算期内自动记账。仅保留金额、可选备注和用于去重的摘要。</string>
+    <string name="sms_access">读取短信通知</string>
+    <string name="sms_alerts">记账成功通知</string>
+    <string name="sms_allowed">已允许</string>
+    <string name="sms_grant">去授权</string>
+    <string name="sms_access_needed">请先允许读取通知，自动记账才能生效。</string>
+    <string name="sms_alerts_off">记账成功通知已关闭，支出仍会自动入账。</string>
+    <string name="sms_unavailable">请手动打开系统通知设置。</string>
+    <string name="sms_enable">自动记入支出</string>
+    <string name="sms_rules">匹配规则</string>
+    <string name="sms_help">按顺序使用首条有效匹配。第 1 组取正数金额，第 2 组可选，作为备注。备注在前时，可用 (?P&lt;comment&gt;…) 捕获备注、(?P&lt;amount&gt;…) 捕获金额。建议包含支出关键词，避免误记余额或验证码。</string>
+    <string name="sms_add">添加规则</string>
+    <string name="sms_edit">编辑规则</string>
+    <string name="sms_delete">删除规则</string>
+    <string name="sms_regex">正则表达式（RE2）</string>
+    <string name="sms_example">(?:消费|支出|支付)(?:人民币)?\\s*([0-9,.]+)元</string>
+    <string name="sms_invalid">请填写含金额捕获组的有效单行 RE2 表达式，最多 512 个字符。</string>
+    <string name="sms_duplicate">该规则已存在。</string>
+    <string name="sms_test">测试短信（不会入账）</string>
+    <string name="sms_miss">未匹配到有效金额</string>
+    <string name="sms_success">短信支出已入账</string>
+</resources>

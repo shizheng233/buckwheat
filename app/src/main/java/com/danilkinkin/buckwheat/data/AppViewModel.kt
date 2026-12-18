@@ -81,6 +81,16 @@ class AppViewModel @Inject constructor(
 
     var isDebug = settingsRepository.isDebug().asLiveData()
 
+    val smsSettings = settingsRepository.smsSettings.asLiveData()
+
+    fun enableSms(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.enableSms(enabled) }
+    }
+
+    fun updateSmsRule(previous: String?, replacement: String?) {
+        viewModelScope.launch { settingsRepository.updateSmsRule(previous, replacement) }
+    }
+
     var showSpentCardByDefault = settingsRepository.isShowSpentCardByDefault().asLiveData()
 
     fun getTutorialStage(name: TUTORS) = settingsRepository.getTutorialStage(name).asLiveData()

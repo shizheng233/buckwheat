@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_title">簡訊自動記帳</string>
+    <string name="sms_description">系統授權範圍包括所有通知。開啟後，僅在本機比對預設簡訊應用程式的新通知，在預算期間自動記帳。僅保留金額、選填備註和用於排除重複的摘要。</string>
+    <string name="sms_access">讀取簡訊通知</string>
+    <string name="sms_alerts">記帳成功通知</string>
+    <string name="sms_allowed">已允許</string>
+    <string name="sms_grant">去授權</string>
+    <string name="sms_access_needed">請先允許讀取通知，自動記帳才能生效。</string>
+    <string name="sms_alerts_off">記帳成功通知已關閉，支出仍會自動入帳。</string>
+    <string name="sms_unavailable">請手動開啟系統通知設定。</string>
+    <string name="sms_enable">自動記入支出</string>
+    <string name="sms_rules">比對規則</string>
+    <string name="sms_help">依序使用首條有效比對。第 1 組取正數金額，第 2 組選填，作為備註。備註在前時，可用 (?P&lt;comment&gt;…) 擷取備註、(?P&lt;amount&gt;…) 擷取金額。建議包含支出關鍵字，避免誤記餘額或驗證碼。</string>
+    <string name="sms_add">新增規則</string>
+    <string name="sms_edit">編輯規則</string>
+    <string name="sms_delete">刪除規則</string>
+    <string name="sms_regex">正規表示式（RE2）</string>
+    <string name="sms_example">(?:消費|支出|支付)(?:新臺幣)?\\s*([0-9,.]+)元</string>
+    <string name="sms_invalid">請填寫含金額擷取群組的有效單行 RE2 表示式，最多 512 個字元。</string>
+    <string name="sms_duplicate">此規則已存在。</string>
+    <string name="sms_test">測試簡訊（不會入帳）</string>
+    <string name="sms_miss">未比對到有效金額</string>
+    <string name="sms_success">簡訊支出已入帳</string>
+</resources>
